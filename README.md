@@ -5,18 +5,16 @@
 ## 功能特性
 
 - 📁 **Excel文件上传**：支持.xlsx格式的时间序列数据上传
-- 🔮 **一步向前预测**：使用全部历史数据预测下一个时间点的值
-- 📈 **回测检验**：80%训练集+20%测试集的滚动预测评估
+- 🔮 **一步向前预测**：使用全部历史数据预测下一个时间点的值（自动执行）
+- 📈 **回测检验**：80%训练集+20%测试集的滚动预测评估（自动执行）
 - 📥 **结果导出**：导出预测结果到Excel文件
-- 📊 **性能指标**：提供MSE、MAE、RMSE等评估指标
+- 📊 **性能指标**：提供MSE、MAE、RMSE、MAPE等评估指标
 
 ## 技术栈
 
-- **后端**：Flask + Python
-- **前端**：HTML + CSS + JavaScript
+- **框架**：Streamlit + Python
 - **数据处理**：pandas, numpy
-- **时间序列模型**：statsmodels (ARIMA)
-- **评估指标**：scikit-learn
+- **时间序列模型**：statsmodels (ARIMA) / 移动平均法（备选）
 
 ## 安装依赖
 
@@ -25,6 +23,16 @@ pip install -r requirements.txt
 ```
 
 ## 运行应用
+
+### Streamlit版本（推荐）
+
+```bash
+streamlit run streamlit_app.py
+```
+
+应用将在 http://localhost:8501 启动
+
+### Flask版本（备用）
 
 ```bash
 python app.py
@@ -51,59 +59,44 @@ python app.py
 - 若原输入包含 `date` 列，输出文件也需同步保留该日期列
 - 仅包含一列 `y`，按测试期对应行顺序存放预测值
 
-## API接口
-
-### 上传文件
-- **URL**: `/api/upload`
-- **方法**: POST
-- **参数**: file (Excel文件)
-- **返回**: 数据摘要信息
-
-### 一步向前预测
-- **URL**: `/api/forecast`
-- **方法**: POST
-- **返回**: 下一个时间点的预测值
-
-### 回测检验
-- **URL**: `/api/backtest`
-- **方法**: POST
-- **返回**: 预测结果和评估指标
-
-### 导出结果
-- **URL**: `/api/export`
-- **方法**: POST
-- **返回**: Excel文件下载
-
 ## 预测方法
 
 本应用使用ARIMA（自回归积分滑动平均）模型进行时间序列预测：
 
-- **模型选择**：ARIMA(2,1,2) 作为主要模型，ARIMA(1,1,1) 作为备选
+- **模型选择**：ARIMA(2,1,2) 作为主要模型，移动平均法作为备选
 - **参数说明**：
   - p=2: 自回归阶数
   - d=1: 差分阶数（使序列平稳）
   - q=2: 滑动平均阶数
+- **备选方案**：当ARIMA不可用时，使用20期移动平均
 
 ## 项目结构
 
 ```
 finalexam/
-├── app.py                 # Flask后端应用
-├── requirements.txt       # Python依赖包
+├── streamlit_app.py        # Streamlit主应用（推荐）
+├── app.py                  # Flask后端应用（备用）
+├── requirements.txt        # Python依赖包
 ├── templates/
-│   └── index.html        # 前端页面
-├── dataset.xlsx          # 示例数据集
-└── README.md            # 项目说明文档
+│   └── index.html         # Flask前端页面
+├── dataset.xlsx           # 示例数据集
+└── README.md             # 项目说明文档
 ```
 
 ## 使用说明
 
-1. 启动应用：`python app.py`
-2. 打开浏览器访问：http://localhost:5000
+1. 启动应用：`streamlit run streamlit_app.py`
+2. 打开浏览器访问：http://localhost:8501
 3. 上传符合格式要求的Excel文件
-4. 点击"执行预测"进行一步向前预测
-5. 点击"执行回测"进行滚动预测评估
-6. 点击"导出预测结果"下载Excel文件
+4. 系统自动执行一步向前预测和回测检验
+5. 查看预测结果和评估指标
+6. 点击"下载预测结果"按钮导出Excel文件
+
+## 自动处理流程
+
+```
+文件上传 → 自动一步向前预测 → 自动回测检验 → 显示结果 → 导出Excel
+```
 
 ## 注意事项
 
@@ -111,3 +104,4 @@ finalexam/
 - `y` 列不能包含缺失值
 - 文件大小限制为16MB
 - 回测过程可能需要较长时间，请耐心等待
+- 预测结果仅使用历史数据，确保无数据泄露
